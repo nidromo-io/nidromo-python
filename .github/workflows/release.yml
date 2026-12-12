@@ -1,0 +1,51 @@
+# Publishes the package to PyPI. Prepared, not active: it only runs when started by hand
+# (Actions > Release to PyPI > Run workflow) and does nothing until the repository secret PYPI_API_TOKEN exists.
+# Until then the package is distributed through GitHub releases (sdist and wheel assets) and
+# `pip install git+https://github.com/nidromo-io/nidromo-python`.
+name: Release to PyPI
+
+on:
+  workflow_dispatch:
+    inputs:
+      repository:
+        description: Target index
+        type: choice
+        options: [testpypi, pypi]
+        default: testpypi
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python scripts/generate.py --check
+      - run: python -m pip install . && python -m unittest discover -s tests
+      - name: Build
+        run: |
+          python -m pip install build twine
+          python -m build
+          python -m twine check dist/*
+      - name: Check PYPI_API_TOKEN
+        id: token
+        env:
+          PYPI_API_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
+        run: |
+          if [ -z "$PYPI_API_TOKEN" ]; then
+            echo "::notice::PYPI_API_TOKEN is not set: nothing is published."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Publish
+        if: steps.token.outputs.present == 'true'
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
+          TARGET: ${{ inputs.repository }}
+        run: python -m twine upload --non-interactive --repository "$TARGET" dist/*

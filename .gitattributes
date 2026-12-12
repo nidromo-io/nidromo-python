@@ -1,0 +1,3 @@
+src/nidromo/types.py linguist-generated=true
+src/nidromo/_api.py linguist-generated=true
+openapi/*.json linguist-generated=true

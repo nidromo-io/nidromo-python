@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nidromo"
+version = "0.1.0"
+description = "Python client for the Nidromo sports data API (fixtures, results, standings, live scores). Standard library only, typed."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "nidromo.io", email = "hello@nidromo.io" }]
+keywords = ["nidromo", "sports", "api", "client", "standings", "fixtures", "live scores", "openapi"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Libraries",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://nidromo.io"
+Documentation = "https://nidromo.io/docs/"
+Source = "https://github.com/nidromo-io/nidromo-python"
+Changelog = "https://github.com/nidromo-io/nidromo-python/blob/main/CHANGELOG.md"
+Status = "https://status.nidromo.io"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+nidromo = ["py.typed"]
+
+[tool.mypy]
+strict = true
+python_version = "3.10"
